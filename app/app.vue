@@ -35,6 +35,7 @@ function prefs() {
 </script>
 <template>
   <canvas ref="screen" />
+  <div v-if="u.mode === 'play'" class="vignette" />
   <div v-if="u.mode === 'play'" class="hud">
     <b class="dot">·</b>
     <div class="hint">
@@ -46,7 +47,7 @@ function prefs() {
       <button class="pad" @pointerdown="game.drag($event, 'move')">✥</button>
       <button class="run" @pointerdown="game.drag($event, 'run')">Бег</button>
       <button class="use" @click="act('use')">В руке</button>
-      <button class="grab" @click="act('KeyE')">Взять</button>
+      <button class="grab" @click="act('KeyE')">Действие</button>
       <button class="bag" @click="act('Tab')">Сумка</button>
       <button class="pause" @click="act('pause')">Ⅱ</button>
     </div>
@@ -183,7 +184,7 @@ function prefs() {
       <div class="mark">───　◇　───</div>
       <h1>НИЖЕ</h1>
       <p class="tag">Выход где-то внизу</p>
-      <button v-if="u.saved" class="primary" @click="act('load')">
+      <button v-if="u.saved && ready" class="primary" @click="act('load')">
         Продолжить
       </button>
       <button
@@ -251,6 +252,17 @@ function prefs() {
   </main>
 </template>
 <style>
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse,
+    transparent 46%,
+    #0a040659 85%,
+    #060205a8
+  );
+}
 * {
   box-sizing: border-box;
   touch-action: none;
@@ -462,7 +474,7 @@ input {
     bottom: 22%;
   }
   .use {
-    right: 15%;
+    right: 22%;
     bottom: 4%;
   }
   .bag {

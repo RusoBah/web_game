@@ -12,7 +12,8 @@ export async function client(canvas: HTMLCanvasElement, u: UI) {
   let r: Run,
     level: ReturnType<typeof world> | undefined,
     view: ReturnType<typeof e.level> | undefined;
-  let timer = 0,
+  let lockLost = 0,
+    timer = 0,
     checkpoint = 0;
   const keys = new Set<string>(),
     stick = { x: 0, z: 0 },
@@ -35,7 +36,8 @@ export async function client(canvas: HTMLCanvasElement, u: UI) {
     u.mode = name;
     if (name === "play") {
       void audio.ctx.resume();
-      if (!touch) canvas.requestPointerLock()?.catch(() => {});
+      if (!touch && document.pointerLockElement !== canvas)
+        canvas.requestPointerLock()?.catch(() => {});
     } else {
       document.exitPointerLock?.();
       void audio.ctx.suspend();
@@ -56,7 +58,9 @@ export async function client(canvas: HTMLCanvasElement, u: UI) {
     void save(null).catch(() => say("Ошибка сброса"));
   }
   function start(data: Run) {
-    mode("loading");
+    keys.clear();
+    stick.x = stick.z = 0;
+    u.mode = "loading";
     u.msg = "";
     u.hint = "";
     requestAnimationFrame(() => {
@@ -99,6 +103,12 @@ export async function client(canvas: HTMLCanvasElement, u: UI) {
       return;
     }
     if (!level) return;
+    if (
+      key === "Escape" &&
+      u.mode === "pause" &&
+      performance.now() - lockLost < 320
+    )
+      return;
     if (key === "Escape" || key === "pause") {
       mode(u.mode === "play" ? "pause" : "play");
       return;
@@ -109,15 +119,17 @@ export async function client(canvas: HTMLCanvasElement, u: UI) {
     }
     if (!["bag", "play"].includes(u.mode)) return;
     if (key.startsWith("Digit")) select(+key.slice(-1) - 1);
-    if (key === "KeyE") level.interact();
+    if (key === "KeyE" && u.mode === "play") level.interact();
     if (key === "KeyG") level.drop(false);
     if (key === "use") {
       const held = r.bag[r.slot];
       if (held?.kind === "Записка") {
         u.text = held.text ?? "";
         mode("note");
-      } else if (!held || held.kind === "Ключ") level.interact();
-      else level.drop(true);
+      } else if (!held || held.kind === "Ключ") {
+        if (u.mode === "bag") mode("play");
+        level.interact();
+      } else level.drop(true);
     }
     u.slot = r.slot;
     u.bag = r.bag.slice();
@@ -156,8 +168,10 @@ export async function client(canvas: HTMLCanvasElement, u: UI) {
   document.addEventListener(
     "pointerlockchange",
     () => {
-      if (!document.pointerLockElement && u.mode === "play" && !touch)
+      if (!document.pointerLockElement && u.mode === "play" && !touch) {
+        lockLost = performance.now();
         mode("pause");
+      }
     },
     opts,
   );

@@ -106,6 +106,25 @@ export function world(
     );
     const l = { mesh, id, flame, camp };
     lamps.push(l);
+    if (camp) {
+      for (let i = 0; i < 9; i++) {
+        const a = i * 0.698;
+        child(
+          mesh,
+          0.61 * Math.cos(a),
+          -0.04,
+          0.61 * Math.sin(a),
+          0.34,
+          0.3,
+          0.34,
+          "#544e4b",
+          true,
+        );
+      }
+      for (const j of [-1, 1])
+        child(mesh, 0, 0.145, 0, 0.97, 0.16, 0.18, "#3d211b").rotation.y =
+          j * 0.74;
+    } else child(mesh, 0, 0.25, 0, 0.21, 0.08, 0.21, "#ad7541");
     if (!camp)
       target(mesh, "Снять факел", () => {
         r.torch = 90;
@@ -209,6 +228,31 @@ export function world(
   }
   for (const [i, { x, z }] of m.rooms.entries()) {
     const id = "box" + i;
+    if (i === 0) lamp(-2.2, 3.8, "welcome");
+    if (i % 4 === 1) {
+      const altar = box(x + 2, 0.65, z - 2.8, 1.3, 1.3, 1.1, "#4e4044");
+      for (const a of [-0.42, 0, 0.42]) {
+        child(altar, a, 0.86, 0, 0.09, 0.43, 0.09, bone);
+        fire(x + 2 + a, 1.86, z - 2.8, 0.22);
+      }
+      phys.body(altar, "altar" + i, 0);
+    }
+    if (i % 4 === 2) {
+      for (let j = 0; j < 4; j++) {
+        const barrel = box(
+          x + 3.4 - (j % 2) * 0.76,
+          0.46,
+          z - 1.6 - Math.floor(j / 2) * 0.86,
+          0.68,
+          0.9,
+          0.68,
+          wood,
+        );
+        for (const v of [-0.26, 0.26])
+          child(barrel, 0, v, 0, 0.71, 0.07, 0.71, iron);
+        phys.body(barrel, "crate" + i + "-" + j, 4);
+      }
+    }
     const rim = m.cells.has(cell(x - 6, z + 3)) ? 7.04 : 4.04;
     lamp(x - rim, z + 3, "torch" + i);
     if (i % 3 === 0) lamp(x + 2.6, z - 2.6, "camp" + i, true);
@@ -218,6 +262,8 @@ export function world(
     for (const a of [-0.49, 0.49])
       child(chest, a, 0.05, 0, 0.105, 1, 0.91, iron);
     child(chest, 0, 0.26, -0.46, 0.21, 0.23, 0.07, gold);
+    for (let a = -2; a <= 2; a++)
+      child(chest, a * 0.31, -0.02, -0.44, 0.024, 0.84, 0.025, "#452617");
     const open = () => r.opened.includes(id);
     const sync = () => {
       lid.rotation.x = open() ? 1.35 : 0;
