@@ -86,7 +86,19 @@ export function art(s: Scene, m: MapData) {
     nor.push(...Array.from(base.normals!));
   }
   for (const { x, z } of m.cells.values()) {
-    block(x, -0.11, z, 3, 0.22, 3, "#554f4b", 0.8 + random() * 0.25);
+    block(x, -0.12, z, 3, 0.22, 3, "#282428");
+    for (const a of [-1, 1])
+      for (const b of [-1, 1])
+        block(
+          x + a * 0.75,
+          -0.049,
+          z + b * 0.75,
+          1.485,
+          0.098,
+          1.485,
+          "#655850",
+          0.65 + random() * 0.32,
+        );
     block(x, 4.35, z, 3, 0.3, 3, "#282630");
     for (const d of dirs) {
       if (m.cells.has(cell(x + d.x, z + d.z))) continue;
@@ -125,6 +137,7 @@ export function art(s: Scene, m: MapData) {
             0.61 + random() * 0.44,
           );
       }
+      if (random() < 0.37) slab(0, 3.8, 3, 0.46, 0.39, "#413839");
       slab(0, 0.15, 3, 0.3, 0.43, "#464042");
       if (m.floor === 5) slab(0, 3.54, 3, 0.035, 0.42, "#af212b");
     }
@@ -163,7 +176,7 @@ export function art(s: Scene, m: MapData) {
   }
   const sky = new HemisphericLight("moon", new V(0.2, 1, -0.3), s);
   sky.diffuse = new C(0.64, 0.76, 1);
-  sky.intensity = 0.59;
+  sky.intensity = 0.49;
   sky.groundColor = new C(0.24, 0.25, 0.35);
   function light() {
     const l = new PointLight("ember", new V(), s);
